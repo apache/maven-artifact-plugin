@@ -40,6 +40,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.PatternSyntaxException;
+import java.util.stream.Collectors;
 
 import org.apache.maven.archiver.MavenArchiver;
 import org.apache.maven.execution.MavenSession;
@@ -445,7 +446,7 @@ public abstract class AbstractBuildinfoMojo extends AbstractMojo {
         return skipModulesMatcher.stream().anyMatch(m -> m.matches(path));
     }
 
-    static List<PathMatcher> compileGlobs(List<String> globs, String parameter) throws MojoExecutionException {
+    private static List<PathMatcher> compileGlobs(List<String> globs, String parameter) throws MojoExecutionException {
         if (globs == null) {
             return Collections.emptyList();
         }
