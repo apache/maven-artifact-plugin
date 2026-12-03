@@ -32,6 +32,17 @@
     <project.build.outputTimestamp>0</project.build.outputTimestamp>
   </properties>
 
+  <repositories>
+    <repository>
+      <!-- serves maven-metadata.xml for the localhost:range-latest coordinate -->
+      <id>it-mock</id>
+      <url>@it.mock.repo.url@</url>
+      <releases>
+        <checksumPolicy>ignore</checksumPolicy>
+      </releases>
+    </repository>
+  </repositories>
+
   <dependencies>
     <dependency>
       <!-- Contains transitive dependencies with version ranges -->
@@ -55,8 +66,8 @@
       <version>[2.20.0,2.21.0]</version>
     </dependency>
     <dependency>
-      <groupId>commons-collections</groupId>
-      <artifactId>commons-collections</artifactId>
+      <groupId>localhost</groupId>
+      <artifactId>range-latest</artifactId>
       <version>LATEST</version>
     </dependency>
   </dependencies>
