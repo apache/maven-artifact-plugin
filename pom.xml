@@ -243,6 +243,9 @@
   <profiles>
     <profile>
       <id>run-its</id>
+      <properties>
+        <it.mock.repo.url>${project.baseUri}src/it/mock-repo</it.mock.repo.url>
+      </properties>
       <build>
         <plugins>
           <plugin>
