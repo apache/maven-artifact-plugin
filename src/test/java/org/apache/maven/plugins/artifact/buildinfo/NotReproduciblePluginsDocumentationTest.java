@@ -18,9 +18,10 @@
  */
 package org.apache.maven.plugins.artifact.buildinfo;
 
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.junit.jupiter.api.Test;
 
@@ -33,12 +34,12 @@ class NotReproduciblePluginsDocumentationTest {
 
     @Test
     void basic() throws Exception {
-        File pluginIssuesApt = new File("src/test/resources/plugin-issues.apt");
-        String content = new String(Files.readAllBytes(pluginIssuesApt.toPath()), StandardCharsets.UTF_8);
+        Path pluginIssuesApt = Paths.get("src/test/resources/plugin-issues.apt");
+        String content = new String(Files.readAllBytes(pluginIssuesApt), StandardCharsets.UTF_8);
 
-        File targetDirectory = new File("target/generated-site/apt");
-        targetDirectory.mkdirs();
-        pluginIssuesApt = new File(targetDirectory, pluginIssuesApt.getName());
+        Path targetDirectory = Paths.get("target/generated-site/apt");
+        Files.createDirectories(targetDirectory);
+        pluginIssuesApt = targetDirectory.resolve(pluginIssuesApt.getFileName());
 
         StringBuilder sb = new StringBuilder(content);
         sb.append("\n");
@@ -48,9 +49,9 @@ class NotReproduciblePluginsDocumentationTest {
         sb.append(
                 "|  | <<plugin>>                                                 | <<minimum version>> | <<comments>>");
         String groupId = null;
-        for (String line : Files.readAllLines(new File(
-                        "src/main/resources/org/apache/maven/plugins/artifact/buildinfo/not-reproducible-plugins.properties")
-                .toPath())) {
+        for (String line : Files.readAllLines(
+                Paths.get(
+                        "src/main/resources/org/apache/maven/plugins/artifact/buildinfo/not-reproducible-plugins.properties"))) {
             if (line.trim().isEmpty()) {
                 continue;
             }
@@ -107,6 +108,6 @@ class NotReproduciblePluginsDocumentationTest {
                 + "*----------+------------------------------------------------------------------+-------+--------------+"
                 + "\n");
 
-        Files.write(pluginIssuesApt.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
+        Files.write(pluginIssuesApt, sb.toString().getBytes(StandardCharsets.UTF_8));
     }
 }
