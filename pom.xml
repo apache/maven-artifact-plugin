@@ -257,6 +257,7 @@
               </goals>
               <debug>false</debug>
               <showErrors>true</showErrors>
+              <mavenOpts>-XX:TieredStopAtLevel=1 -XX:+UseSerialGC</mavenOpts>
             </configuration>
           </plugin>
         </plugins>
