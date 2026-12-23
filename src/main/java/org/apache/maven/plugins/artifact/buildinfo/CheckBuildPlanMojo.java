@@ -170,7 +170,7 @@ public class CheckBuildPlanMojo extends AbstractMojo {
             getLog().info("No known issue in " + okCount + " plugins");
         }
 
-        fail = checkVersionRangeInDependencies();
+        fail |= checkVersionRangeInDependencies();
 
         if (fail) {
             getLog().info("current module pom.xml is " + project.getBasedir() + "/pom.xml");
@@ -210,7 +210,7 @@ public class CheckBuildPlanMojo extends AbstractMojo {
     }
 
     private Properties loadIssues() throws MojoExecutionException {
-        try (InputStream in = (pluginIssues == null)
+        try (InputStream in = pluginIssues == null
                 ? getClass().getResourceAsStream("not-reproducible-plugins.properties")
                 : Files.newInputStream(pluginIssues.toPath())) {
             Properties prop = new Properties();

@@ -33,11 +33,9 @@ import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.maven.archiver.MavenArchiver;
@@ -51,7 +49,6 @@ import org.apache.maven.rtinfo.RuntimeInformation;
 import org.apache.maven.toolchain.Toolchain;
 import org.apache.maven.toolchain.ToolchainManager;
 import org.eclipse.aether.artifact.Artifact;
-import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.graph.DependencyNode;
 
 /**
@@ -198,7 +195,7 @@ public abstract class AbstractBuildinfoMojo extends AbstractMojo {
             String outputTimestamp, Log log, MavenProject project, MavenSession session, boolean diagnose) {
         Instant timestamp =
                 MavenArchiver.parseBuildOutputTimestamp(outputTimestamp).orElse(null);
-        String effective = ((timestamp == null) ? "disabled" : DateTimeFormatter.ISO_INSTANT.format(timestamp));
+        String effective = timestamp == null ? "disabled" : DateTimeFormatter.ISO_INSTANT.format(timestamp);
 
         if (diagnose) {
             diagnose(outputTimestamp, log, project, session, effective);
@@ -255,7 +252,7 @@ public abstract class AbstractBuildinfoMojo extends AbstractMojo {
                     + "       reactor first = "
                     + (first.equals(root) ? "executionRoot" : (first.getId() + " @ " + firstRelative))
                     + System.lineSeparator()
-                    + "               first.parent = " + ((firstParent == null) ? firstParent : firstParent.getId()));
+                    + "               first.parent = " + (firstParent == null ? firstParent : firstParent.getId()));
             if (firstParent != null && session.getProjects().contains(firstParent)) {
                 // should not happen...
                 log.warn("reactor first parent = " + firstParent.getId() + " is in reactor");
@@ -291,8 +288,12 @@ public abstract class AbstractBuildinfoMojo extends AbstractMojo {
             while (parent != null) {
                 String parentProperty = parent.getProperties().getProperty("project.build.outputTimestamp");
                 sb.append(System.lineSeparator());
-                sb.append("        - " + (session.getProjects().contains(parent) ? "reactor" : "external") + " parent "
-                        + parent.getId() + " property = " + parentProperty);
+                sb.append("        - ")
+                        .append(session.getProjects().contains(parent) ? "reactor" : "external")
+                        .append(" parent ")
+                        .append(parent.getId())
+                        .append(" property = ")
+                        .append(parentProperty);
                 if (!projectProperty.equals(parentProperty)) {
                     break;
                 }
@@ -362,11 +363,11 @@ public abstract class AbstractBuildinfoMojo extends AbstractMojo {
         buildinfoFile.getParentFile().mkdirs();
 
         List<MavenProject> mavenProjects = getProjectListForBuildInfo(mono);
-        String rangeFilter = getVersionRangeDependenciesFilters(mavenProjects);
+        Map<DependencyNode, String> versionRangeDependencies = getVersionRangeDependencies(mavenProjects);
 
         try (Writer writer = Files.newBufferedWriter(buildinfoFile.toPath(), StandardCharsets.UTF_8)) {
             BuildInfoWriter bi = newBuildInfoWriter(writer, mono);
-            bi.printHeader(root, mono ? null : project, rangeFilter, reproducible);
+            bi.printHeader(root, mono ? null : project, versionRangeDependencies, reproducible);
 
             // artifact(s) fingerprints
             for (MavenProject project : mavenProjects) {
@@ -387,21 +388,15 @@ public abstract class AbstractBuildinfoMojo extends AbstractMojo {
         }
     }
 
-    private String getVersionRangeDependenciesFilters(List<MavenProject> mavenProjects) throws MojoExecutionException {
+    private Map<DependencyNode, String> getVersionRangeDependencies(List<MavenProject> mavenProjects)
+            throws MojoExecutionException {
 
-        Set<DependencyNode> dependencyNodeSet = new LinkedHashSet<>();
+        Map<DependencyNode, String> dependencyNodeMap = new LinkedHashMap<>();
         for (MavenProject project : mavenProjects) {
-            dependencyNodeSet.addAll(
-                    rangesUtil.findVersionRangeDependencies(session, project).keySet());
+            dependencyNodeMap.putAll(rangesUtil.findVersionRangeDependencies(session, project));
         }
 
-        return dependencyNodeSet.stream()
-                .map(DependencyNode::getDependency)
-                .filter(Objects::nonNull)
-                .map(Dependency::getArtifact)
-                .filter(Objects::nonNull)
-                .map(a -> String.format("e(%s:%s:(%s,))", a.getGroupId(), a.getArtifactId(), a.getVersion()))
-                .collect(Collectors.joining(";"));
+        return dependencyNodeMap;
     }
 
     protected MavenProject getLastProject() {

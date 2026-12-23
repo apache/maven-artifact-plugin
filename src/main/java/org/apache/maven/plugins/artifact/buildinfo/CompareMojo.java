@@ -160,6 +160,7 @@ public class CompareMojo extends AbstractBuildinfoMojo {
         return rmb.createReferenceBuildinfo(repo, buildinfoFile, mono, repoSession, remoteRepos);
     }
 
+    @SuppressWarnings("deprecation")
     private void compareWithReference(Map<Artifact, String> artifacts, File referenceBuildinfo)
             throws MojoExecutionException {
         Properties actual = BuildInfoWriter.loadOutputProperties(buildinfoFile);
@@ -201,12 +202,12 @@ public class CompareMojo extends AbstractBuildinfoMojo {
             getLog().error("[Reproducible Builds] rebuild comparison result: "
                     + MessageUtils.buffer().success(ok + " files match")
                     + ", " + MessageUtils.buffer().failure(ko + " differ")
-                    + ((missing == 0) ? "" : (", " + MessageUtils.buffer().failure(missing + " missing")))
-                    + ((ignored.isEmpty()) ? "" : (", " + MessageUtils.buffer().warning(ignored.size() + " ignored"))));
+                    + (missing == 0 ? "" : (", " + MessageUtils.buffer().failure(missing + " missing")))
+                    + (ignored.isEmpty() ? "" : (", " + MessageUtils.buffer().warning(ignored.size() + " ignored"))));
         } else {
             getLog().info("[Reproducible Builds] rebuild comparison result: "
                     + MessageUtils.buffer().success(ok + " files match")
-                    + ((ignored.isEmpty()) ? "" : (", " + MessageUtils.buffer().warning(ignored.size() + " ignored"))));
+                    + (ignored.isEmpty() ? "" : (", " + MessageUtils.buffer().warning(ignored.size() + " ignored"))));
         }
 
         // save .compare file
@@ -273,6 +274,7 @@ public class CompareMojo extends AbstractBuildinfoMojo {
     }
 
     // { filename, diffoscope or wget }
+    @SuppressWarnings("deprecation")
     private String[] checkArtifact(
             Artifact artifact, String prefix, Properties reference, Properties actual, File referenceDir)
             throws MojoExecutionException {

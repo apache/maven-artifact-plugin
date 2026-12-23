@@ -18,9 +18,10 @@
  */
 package org.apache.maven.plugins.artifact.buildinfo;
 
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,35 +31,34 @@ import org.junit.jupiter.api.Test;
  * adn generated from {@code src/test/resources/plugin-issues.apt}.
  */
 class NotReproduciblePluginsDocumentationTest {
-    private static final String LS = System.lineSeparator();
 
     @Test
     void basic() throws Exception {
-        File pluginIssuesApt = new File("src/test/resources/plugin-issues.apt");
-        String content = new String(Files.readAllBytes(pluginIssuesApt.toPath()), StandardCharsets.UTF_8);
+        Path pluginIssuesApt = Paths.get("src/test/resources/plugin-issues.apt");
+        String content = new String(Files.readAllBytes(pluginIssuesApt), StandardCharsets.UTF_8);
 
-        File targetDirectory = new File("target/generated-site/apt");
-        targetDirectory.mkdirs();
-        pluginIssuesApt = new File(targetDirectory, pluginIssuesApt.getName());
+        Path targetDirectory = Paths.get("target/generated-site/apt");
+        Files.createDirectories(targetDirectory);
+        pluginIssuesApt = targetDirectory.resolve(pluginIssuesApt.getFileName());
 
         StringBuilder sb = new StringBuilder(content);
-        sb.append(LS);
+        sb.append("\n");
         sb.append(
                 "*---------+-------------------------------------------------------------------+-------+--------------+"
-                        + LS);
+                        + "\n");
         sb.append(
                 "|  | <<plugin>>                                                 | <<minimum version>> | <<comments>>");
         String groupId = null;
-        for (String line : Files.readAllLines(new File(
-                        "src/main/resources/org/apache/maven/plugins/artifact/buildinfo/not-reproducible-plugins.properties")
-                .toPath())) {
+        for (String line : Files.readAllLines(
+                Paths.get(
+                        "src/main/resources/org/apache/maven/plugins/artifact/buildinfo/not-reproducible-plugins.properties"))) {
             if (line.trim().isEmpty()) {
                 continue;
             }
             if (!line.startsWith("#")) {
-                sb.append(LS
+                sb.append("\n"
                         + "*--------+--------------------------------------------------------------------+-------+--------------+"
-                        + LS);
+                        + "\n");
                 int index = line.indexOf('=');
                 String plugin = line.substring(0, index);
                 String status = line.substring(index + 1);
@@ -66,16 +66,22 @@ class NotReproduciblePluginsDocumentationTest {
                 index = plugin.indexOf('+');
                 if (index < 0) {
                     groupId = "org.apache.maven.plugins";
-                    sb.append("| org.apache.maven.plugins | {{{/plugins/" + plugin + "/}" + plugin + "}} ");
+                    sb.append("| org.apache.maven.plugins | {{{/plugins/")
+                            .append(plugin)
+                            .append("/}")
+                            .append(plugin)
+                            .append("}} ");
                 } else {
                     groupId = plugin.substring(0, index);
                     plugin = plugin.substring(index + 1);
-                    sb.append("| " + groupId + " | " + plugin + " ");
+                    sb.append("| ").append(groupId).append(" | ").append(plugin).append(" ");
                 }
                 if (status.startsWith("fail:")) {
-                    sb.append("| - | no fixed release available, see {{{" + status.substring(5) + "}reference}}");
+                    sb.append("| - | no fixed release available, see {{{")
+                            .append(status.substring(5))
+                            .append("}reference}}");
                 } else {
-                    sb.append("| " + status + " | ");
+                    sb.append("| ").append(status).append(" | ");
                 }
                 continue;
             }
@@ -92,16 +98,16 @@ class NotReproduciblePluginsDocumentationTest {
                     } else if (url.startsWith("https://github.com/")) {
                         line = line.substring(19);
                     }
-                    sb.append("{{{" + url + "}" + line + "}}");
+                    sb.append("{{{").append(url).append("}").append(line).append("}}");
                 } else {
                     sb.append(line);
                 }
             }
         }
-        sb.append(LS
+        sb.append("\n"
                 + "*----------+------------------------------------------------------------------+-------+--------------+"
-                + LS);
+                + "\n");
 
-        Files.write(pluginIssuesApt.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
+        Files.write(pluginIssuesApt, sb.toString().getBytes(StandardCharsets.UTF_8));
     }
 }

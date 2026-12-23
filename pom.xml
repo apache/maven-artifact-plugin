@@ -29,7 +29,7 @@
   </parent>
 
   <artifactId>maven-artifact-plugin</artifactId>
-  <version>3.7.1-SNAPSHOT</version>
+  <version>3.8.0-SNAPSHOT</version>
   <packaging>maven-plugin</packaging>
 
   <name>Apache Maven Artifact Plugin</name>
@@ -37,7 +37,7 @@
 
   <prerequisites>
     <!-- Several ITs list 3.0.5 as prerequisite-->
-    <maven>3.6.3</maven>
+    <maven>3.9.0</maven>
   </prerequisites>
 
   <scm>
@@ -51,8 +51,8 @@
     <url>https://github.com/apache/maven-artifact-plugin/issues</url>
   </issueManagement>
   <ciManagement>
-    <system>Jenkins</system>
-    <url>https://ci-maven.apache.org/job/Maven/job/maven-box/job/maven-artifact-plugin/</url>
+    <system>GitHub</system>
+    <url>https://github.com/apache/maven-artifact-plugin/actions</url>
   </ciManagement>
   <distributionManagement>
     <site>
@@ -64,10 +64,10 @@
   <properties>
     <mavenVersion>3.9.16</mavenVersion>
     <resolverVersion>1.9.27</resolverVersion>
-    <doxiaVersion>2.1.0</doxiaVersion>
-    <javaVersion>8</javaVersion>
+    <doxiaVersion>2.2.0</doxiaVersion>
     <project.build.outputTimestamp>2026-09-11T07:12:04Z</project.build.outputTimestamp>
     <version.flatten-maven-plugin>1.7.3</version.flatten-maven-plugin>
+    <invoker.parallelThreads>0.75C</invoker.parallelThreads>
   </properties>
 
   <dependencies>
@@ -120,12 +120,12 @@
     <dependency>
       <groupId>org.apache.maven.shared</groupId>
       <artifactId>maven-shared-utils</artifactId>
-      <version>3.4.2</version>
+      <version>3.5.0</version>
     </dependency>
     <dependency>
       <groupId>org.apache.maven</groupId>
       <artifactId>maven-archiver</artifactId>
-      <version>3.6.6</version>
+      <version>3.7.0</version>
       <exclusions>
         <exclusion>
           <groupId>org.tukaani</groupId>
@@ -172,7 +172,7 @@
     <dependency>
       <groupId>commons-codec</groupId>
       <artifactId>commons-codec</artifactId>
-      <version>1.22.1</version>
+      <version>1.23.0</version>
     </dependency>
     <dependency>
       <groupId>commons-io</groupId>
@@ -205,12 +205,12 @@
     <dependency>
       <groupId>org.apache.maven.reporting</groupId>
       <artifactId>maven-reporting-impl</artifactId>
-      <version>4.0.0</version>
+      <version>4.1.0</version>
     </dependency>
     <dependency>
       <groupId>org.apache.maven.reporting</groupId>
       <artifactId>maven-reporting-api</artifactId>
-      <version>4.0.0</version>
+      <version>4.1.0</version>
     </dependency>
   </dependencies>
 
@@ -223,6 +223,7 @@
           <version>1.19.1</version>
           <configuration>
             <keysMapLocation>${project.basedir}/pgp-keys-map.list</keysMapLocation>
+            <suppressSignatureOkLogging>true</suppressSignatureOkLogging>
           </configuration>
         </plugin>
       </plugins>
@@ -232,6 +233,7 @@
   <reporting>
     <plugins>
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-artifact-plugin</artifactId>
         <version>${project.version}</version>
       </plugin>
@@ -241,6 +243,9 @@
   <profiles>
     <profile>
       <id>run-its</id>
+      <properties>
+        <it.mock.repo.url>${project.baseUri}src/it/mock-repo</it.mock.repo.url>
+      </properties>
       <build>
         <plugins>
           <plugin>

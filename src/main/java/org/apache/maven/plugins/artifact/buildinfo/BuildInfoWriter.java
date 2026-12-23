@@ -32,6 +32,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
@@ -44,6 +45,8 @@ import org.apache.maven.rtinfo.RuntimeInformation;
 import org.apache.maven.toolchain.Toolchain;
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
+import org.eclipse.aether.graph.Dependency;
+import org.eclipse.aether.graph.DependencyNode;
 import org.eclipse.aether.util.artifact.ArtifactIdUtils;
 
 /**
@@ -108,8 +111,22 @@ class BuildInfoWriter {
             writer.write("mvn.minimum.version=" + project.getPrerequisites().getMaven() + "\n");
         }
 
-        if (!rangeFilter.isEmpty()) {
-            writer.write("mvn.rebuild-args=-Dmaven.session.versionFilter=" + rangeFilter + "\n");
+        if (!versionRangeDependencies.isEmpty()) {
+            writer.write('\n');
+            writer.write("# Some dependencies were resolved from version ranges, result may vary over time:\n");
+            versionRangeDependencies.values().forEach(s -> {
+                writer.write(("# - " + s + "\n");
+                log.warn(s);
+            });
+            writer.write(("# With Maven 3.10+, you can force the exact resolved version:\n");
+            String filter = versionRangeDependencies.keySet().stream()
+                    .map(DependencyNode::getDependency)
+                    .filter(Objects::nonNull)
+                    .map(Dependency::getArtifact)
+                    .filter(Objects::nonNull)
+                    .map(a -> String.format("i([%s])@%s:%s", a.getVersion(), a.getGroupId(), a.getArtifactId()))
+                    .collect(Collectors.joining(";"));
+            writer.write(("# -Dmaven.session.versionFilter=" + filter + "\n");
         }
 
         if (toolchain != null) {
@@ -136,7 +153,7 @@ class BuildInfoWriter {
         if (index < 0) {
             index = javaVersion.indexOf('-'); // for example 17-ea
         }
-        return (index < 0) ? javaVersion : javaVersion.substring(0, index);
+        return index < 0 ? javaVersion : javaVersion.substring(0, index);
     }
 
     private void printSourceInformation(MavenProject project) throws IOException {
