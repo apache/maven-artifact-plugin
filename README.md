@@ -24,11 +24,7 @@ Contributing to [Apache Maven Artifact Plugin](https://maven.apache.org/plugins/
 [![Jenkins tests](https://img.shields.io/jenkins/t/https/ci-maven.apache.org/job/Maven/job/maven-box/job/maven-artifact-plugin/job/master.svg?)][test-results]
 
 
-You have found a bug, or you have an idea for a cool new feature? Contributing
-code is a great way to give something back to the open source community. Before
-you dig right into the code, there are a few guidelines that we need
-contributors to follow so that we can have a chance of keeping on top of
-things.
+See [AGENTS.md](AGENTS.md) for project-specific regression checks.
 
 This plugin contains `compare` goal for [Reproducible Builds](https://reproducible-builds.org/) tooling,
 to ease checking Maven builds that are [expected to be reproducible](https://maven.apache.org/guides/mini/guide-reproducible-builds.html)
