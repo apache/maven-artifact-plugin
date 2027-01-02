@@ -184,7 +184,7 @@ public class DescribeBuildOutputMojo extends AbstractBuildinfoMojo {
         if (a.getExtension().endsWith(".asc")) {
             return true;
         }
-        if (bi.getIgnoreJavadoc() && "javadoc".equals(a.getClassifier())) {
+        if (bi.getIgnoreJavadoc() && BuildInfoWriter.isJavadocClassifier(a.getClassifier())) {
             return true;
         }
         return bi.isIgnore(a);

@@ -260,7 +260,7 @@ class BuildInfoWriter {
                 // ignore pgp signatures
                 continue;
             }
-            if (ignoreJavadoc && "javadoc".equals(attached.getClassifier())) {
+            if (ignoreJavadoc && isJavadocClassifier(attached.getClassifier())) {
                 // TEMPORARY ignore javadoc, waiting for MJAVADOC-627 in m-javadoc-p 3.2.0
                 continue;
             }
@@ -356,6 +356,10 @@ class BuildInfoWriter {
             }
         }
         return prop;
+    }
+
+    static boolean isJavadocClassifier(String classifier) {
+        return "javadoc".equals(classifier) || "test-javadoc".equals(classifier);
     }
 
     boolean getIgnoreJavadoc() {
